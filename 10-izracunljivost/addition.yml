@@ -1,0 +1,34 @@
+# https://turingmachine.io
+#
+# Adds two binary numbers.
+# Input: a and b separated by a blank. Output: a+b.
+# Idea: decrement b and increment a, until b runs out.
+input: '1011 101'
+blank: ' '
+start state: right
+table:
+  # scan to the rightmost digit of b
+  right:
+    [1,0]: R
+    ' '  : {R: rightB}
+  rightB:
+    [1,0]: R
+    ' '  : {L: borrow}
+  # take 1 away from b
+  borrow:
+    0  : {write: 1, L}
+    1  : {write: 0, L: left}
+    ' ': {R: erase}
+  # go back to the rightmost digit of a
+  left:
+    [1,0]: L
+    ' '  : {L: carry}
+  # then carry the 1, exactly as in increment
+  carry:
+    1      : {write: 0, L}
+    [0,' ']: {write: 1, R: right}
+  # b was 0, so the borrow turned it into all 1s: erase them
+  erase:
+    1  : {write: ' ', R}
+    ' ': {R: done}
+  done:
